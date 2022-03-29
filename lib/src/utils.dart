@@ -1,0 +1,388 @@
+import 'dart:async';
+
+import 'package:args/args.dart';
+import 'package:jaguar/http/http.dart';
+import 'package:nyxx/nyxx.dart';
+import 'package:nyxx_interactions/nyxx_interactions.dart';
+
+import 'blueprints/custom_embed_builder.dart';
+import 'blueprints/guild_config_col.dart';
+import 'command_checks.dart';
+import 'constants.dart';
+
+MessageBuilder normalEmbed(String reply) {
+  return MessageBuilder.embed(EmbedBuilder()..description = reply);
+}
+
+MessageBuilder createEmbed(CustomEmbedBuilder embed) {
+  return MessageBuilder.embed(embed);
+}
+
+List<Snowflake> extractIdsFromMentions(String string) {
+  final ids = List<Snowflake>.empty(growable: true);
+  RegExp(r'<@!(\d+)>').allMatches(string).forEach((elem) {
+    ids.add(Snowflake(elem.group(1)));
+  });
+  return ids;
+}
+
+bool isNumeric(String? s) {
+  if (s == null) {
+    return false;
+  }
+  return BigInt.tryParse(s) != null;
+}
+
+bool isWholeNum(BigInt n) {
+  return n % BigInt.one == BigInt.zero;
+}
+
+/// Log an activity to said channel
+Future<void> logActivity(ISlashCommandInteractionEvent event,
+    Snowflake channelId, String logStr) async {
+  final logChannel = event.client.channels.values
+      .toList()
+      .findOne((c) => c.id == channelId) as ITextChannel?;
+  if (logChannel == null) {
+    return;
+  }
+  final emb = await CustomEmbedBuilder.builder(event.interaction.guild!.id);
+  emb.description = logStr;
+  try {
+    await logChannel.sendMessage(createEmbed(emb));
+  } catch (e) {
+    pass();
+  }
+}
+
+/// Wait for an event: `Stream<T>`
+Future<T> waitFor<T>(
+  Stream<T> event,
+  Duration timeout,
+  bool Function(T event) check,
+) {
+  return event.where(check).timeout(timeout).first;
+}
+
+/// Empty pass
+void pass() {}
+
+/// Wrapper around Nyxx `IMember.ban`
+///
+/// Additionally logs the ban activity
+Future<void> banWrapper(
+    ISlashCommandInteractionEvent event,
+    GuildConfigDoc configDoc,
+    IMember toBeBanned,
+    String reason,
+    int delMsgDays) async {
+  final pms = event.interaction.memberAuthorPermissions!;
+  if (pms.banMembers) {
+    await toBeBanned.ban(
+        reason: reason, auditReason: reason, deleteMessageDays: delMsgDays);
+    await event.respond(normalEmbed('Banned ${toBeBanned.mention} !'));
+    await logActivity(
+        event,
+        configDoc.botLogChan,
+        '${event.interaction.userAuthor!.mention} '
+        '**banned** ${toBeBanned.mention} | '
+        'Reason: **$reason**');
+  } else {
+    await event.respond(normalEmbed(noPermsString), hidden: true);
+  }
+}
+
+/// Wrapper around Nyxx `IMember.unban`
+///
+/// Additionally logs the unban activity
+Future<void> unbanWrapper(
+    ISlashCommandInteractionEvent event,
+    GuildConfigDoc configDoc,
+    IGuild guild,
+    Snowflake moderator,
+    Snowflake toBeUnBanned,
+    String reason) async {
+  final pms = event.interaction.memberAuthorPermissions!;
+  if (pms.banMembers) {
+    await guild.unban(guild.id, toBeUnBanned);
+    await event.respond(normalEmbed('Unbanned <@${toBeUnBanned.id}> !'));
+    await logActivity(
+        event,
+        configDoc.botLogChan,
+        '<@${moderator.id}> **unbanned** <@${toBeUnBanned.id}> | '
+        'Reason: **$reason**');
+  } else {
+    await event.respond(normalEmbed(noPermsString), hidden: true);
+  }
+}
+
+/// Wrapper around discord native timeout - mute
+Future<void> muteWrapper(
+    ISlashCommandInteractionEvent event,
+    GuildConfigDoc configDoc,
+    Snowflake moderator,
+    Snowflake toBeMuted,
+    DateTime timeoutUntil,
+    String timeoutDurationReadable,
+    String reason) async {
+  final guildId = event.interaction.guild!.id;
+  await event.client.httpEndpoints.editGuildMember(guildId, toBeMuted,
+      builder: MemberBuilder()..timeoutUntil = timeoutUntil);
+  await logActivity(
+      event,
+      configDoc.botLogChan,
+      '<@${moderator.id}> **muted** <@${toBeMuted.id}> '
+      'until **$timeoutDurationReadable**');
+}
+
+/// Wrapper around discord native timeout - unmute
+Future<void> unmuteWrapper(
+    ISlashCommandInteractionEvent event,
+    GuildConfigDoc configDoc,
+    Snowflake moderator,
+    Snowflake toBeUnMuted,
+    String reason) async {
+  final guildId = event.interaction.guild!.id;
+  await event.client.httpEndpoints.editGuildMember(guildId, toBeUnMuted,
+      builder: MemberBuilder()..timeoutUntil = null);
+  await logActivity(event, configDoc.botLogChan,
+      '<@${moderator.id}> **unmuted** <@${toBeUnMuted.id}>');
+}
+
+extension ListUtils<T> on List<T> {
+  /// Find a single element in a list
+  ///
+  /// *returns `null` if element was not found*
+  T? findOne(bool Function(T element) test) {
+    for (final item in this) {
+      if (test(item)) {
+        return item;
+      }
+    }
+    return null;
+  }
+}
+
+extension IterableUtils<T> on Iterable<T> {
+  /// Find a single element in an iterable
+  ///
+  /// *returns `null` if element was not found*
+  T? findOne(bool Function(T element) test) {
+    for (final item in this) {
+      if (test(item)) {
+        return item;
+      }
+    }
+    return null;
+  }
+}
+
+/// Create an async task that runs after specified duration
+Future<void> timedTaskAsync(Duration duration, Function task) async {
+  await sleep(duration);
+  await task();
+}
+
+/// Pauses execution of code block until specified duration
+Future<void> sleep(Duration duration) {
+  return Future.delayed(duration);
+}
+
+/// Run async task every specified duration
+Future<void> loopTaskAsync(
+    Duration duration, void Function(Timer) callback) async {
+  Timer.periodic(duration, callback);
+}
+
+/// Turns `Duration` to readable timer type string
+String readableDuration(Duration duration) {
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+  final twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
+  final twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
+  final finalString =
+      '${twoDigits(duration.inHours)}h${twoDigitMinutes}m${twoDigitSeconds}s';
+  if (finalString.startsWith('00h00m')) {
+    return finalString.replaceAll('00h00m', '');
+  } else if (finalString.startsWith('00h')) {
+    return finalString.replaceAll('00h', '');
+  }
+  return finalString;
+}
+
+/// Convert a string duration ('1s' | '2m' | '3h' | '4d') to a `Duration` object
+///
+/// Optionally throw a `CommandExecption`
+Duration convStrDuration(String strDuration, {bool throwCmdExeption = false}) {
+  final rgx = RegExp(r'[0-9]+[s|m|h|d]{1}');
+  final matched = rgx.stringMatch(strDuration.trim())!;
+  if (matched != strDuration) {
+    if (throwCmdExeption) {
+      throw CommandException(
+          message: 'Invalid duration!, Please enter a valid duration');
+    } else {
+      Exception('invalid string duration');
+    }
+  }
+  var dur = const Duration();
+  final n = int.parse(matched.substring(0, matched.length - 1));
+  if (matched.endsWith('s')) {
+    dur = Duration(seconds: n);
+  } else if (matched.endsWith('m')) {
+    dur = Duration(minutes: n);
+  } else if (matched.endsWith('h')) {
+    dur = Duration(hours: n);
+  } else if (matched.endsWith('d')) {
+    dur = Duration(days: n);
+  }
+
+  if (dur.inMilliseconds > dayInMs * 28) {
+    throw CommandException(
+        message: 'Cannot mute a user any longer than 28 days!');
+  }
+
+  return dur;
+}
+
+/// Jaguar 200: OK response
+StringResponse res200() {
+  return Response.json(<String, dynamic>{}, statusCode: 200);
+}
+
+/// Jaguar 404: NotFound response
+StringResponse res400() {
+  return Response.json(<String, dynamic>{}, statusCode: 400);
+}
+
+/// Jaguar 401: Unauthorized response
+StringResponse res401() {
+  return Response.json(<String, dynamic>{}, statusCode: 401);
+}
+
+/// Jaguar 404: NotFound response
+StringResponse res404() {
+  return Response.json(<String, dynamic>{}, statusCode: 404);
+}
+
+/// Jaguar 500: Server error response
+StringResponse res500() {
+  return Response.json(<String, dynamic>{}, statusCode: 500);
+}
+
+List<String> convSnowflakeListToStringList(List<Snowflake> toConvert) {
+  return toConvert.map((e) => e.toString()).toList();
+}
+
+class HttpErrorReqExecException implements Exception {
+  final Response Function() responseErrorFunc;
+  final String? message;
+
+  HttpErrorReqExecException(this.responseErrorFunc, {this.message});
+}
+
+Future<CustomEmbedBuilder> convJsonEmbed(
+    Snowflake guildId, Map<String, dynamic> mapEmbed) async {
+  final embed = await CustomEmbedBuilder.builder(guildId);
+  // title
+  if (mapEmbed['title'] != null) {
+    final mTitle = mapEmbed['title'] as String;
+    if (mTitle.length > 256) {
+      throw HttpErrorReqExecException(res400);
+    }
+    embed.title = mTitle;
+  } else {
+    embed.title = null;
+  }
+  // title url
+  if (mapEmbed['url'] != null) {
+    final mUrl = mapEmbed['url'] as String;
+    embed.url = mUrl;
+  } else {
+    embed.url = '';
+  }
+  // description
+  if (mapEmbed['description'] != null) {
+    final mDesc = mapEmbed['description'] as String;
+    if (mDesc.length > 2048) {
+      throw HttpErrorReqExecException(res400);
+    }
+    embed.description = mDesc;
+  } else {
+    embed.description = '';
+  }
+  // color
+  if (mapEmbed['color'] != null) {
+    final mColor = mapEmbed['color'] as String;
+    embed.color = DiscordColor.fromHexString(mColor);
+  } else {
+    embed.color = DiscordColor.fromHexString('2A2D32');
+  }
+  // thumbnail
+  if (mapEmbed['thumbnail']['url'] != null) {
+    final mThumb = mapEmbed['thumbnail']['url'] as String;
+    embed.thumbnailUrl = mThumb;
+  } else {
+    embed.thumbnailUrl = null;
+  }
+  // image
+  if (mapEmbed['image']['url'] != null) {
+    final mImage = mapEmbed['image']['url'] as String;
+    embed.imageUrl = mImage;
+  } else {
+    embed.imageUrl = null;
+  }
+  // fields
+  final mFields = mapEmbed['fields'] as List<dynamic>;
+  for (final item in mFields) {
+    if ((item['name'] as String).length > 256) {
+      throw HttpErrorReqExecException(res400);
+    }
+    if ((item['value'] as String).length > 2048) {
+      throw HttpErrorReqExecException(res400);
+    }
+    embed.addField(
+        name: item['name'],
+        content: item['value'],
+        inline: item['inline'] as bool);
+  }
+  return embed;
+}
+
+/// Return closest `Roprole` whose points being compared
+/// is greater than the `BigInt` being compared to but also less than
+/// the object at next index
+Roprole? cagt(List<Roprole> list, BigInt compare) {
+  for (var i = 0; i < list.length; i++) {
+    final p = BigInt.parse(list[i].points);
+    try {
+      if ((compare >= p) && (compare < BigInt.parse(list[i + 1].points))) {
+        return list[i];
+      } else {
+        continue;
+      }
+    } catch (e) {
+      return list[i];
+    }
+  }
+  return null;
+}
+
+ArgParser argParser() {
+  final parser = ArgParser();
+  parser.addOption('dart-env');
+  return parser;
+}
+
+/// Wrap a string in cyan color to view on console
+String cyanStr(String str) {
+  return '\x1b[36m$str\x1b[0m';
+}
+
+/// Custom exception for API middleware
+///
+/// `statusCode` is `500` by default
+class MiddlewareException implements Exception {
+  final String message;
+  final int statusCode;
+
+  MiddlewareException({this.message = '', this.statusCode = 500});
+}

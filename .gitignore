@@ -1,0 +1,11 @@
+# Production
+.dart_tool/
+build/
+prod/
+.packages
+*.g.dart
+
+# private
+confidential.yaml
+cert.pem
+key.pem
