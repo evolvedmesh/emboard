@@ -23,7 +23,8 @@ Future<void> cryptoPrice(ISlashCommandInteractionEvent event) async {
     return;
   }
 
-  final binanceObj = BinancePrice.fromJson(json.decode(res.body));
+  final binanceObj =
+      BinancePrice.fromJson(Json.from(json.decode(res.body) as Map));
 
   final emb = await CustomEmbedBuilder.builder(event.interaction.guild!.id);
   emb.title = 'Pair | $symbol / USDT';

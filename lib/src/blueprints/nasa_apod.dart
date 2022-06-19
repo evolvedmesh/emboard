@@ -1,3 +1,10 @@
+import 'package:json_annotation/json_annotation.dart';
+
+import '../utils.dart';
+
+part 'nasa_apod.g.dart';
+
+@JsonSerializable()
 class NasaApod {
   final String? copyright;
 
@@ -8,8 +15,13 @@ class NasaApod {
   final String? explanation;
 
   /// URL of image source
+  @JsonKey(name: 'hdurl')
   final String hdUrl;
+
+  @JsonKey(name: 'media_type')
   final String mediaType;
+
+  @JsonKey(name: 'service_version')
   final String serviceVersion;
   final String title;
   final String url;
@@ -17,27 +29,5 @@ class NasaApod {
   NasaApod(this.copyright, this.date, this.explanation, this.hdUrl,
       this.mediaType, this.serviceVersion, this.title, this.url);
 
-  static NasaApod fromJson(dynamic data) {
-    String? expl;
-    String? cpyrt;
-    if ((data as Map).containsKey('explanation')) {
-      expl = data['explanation'] as String;
-    } else {
-      expl = null;
-    }
-    if (data.containsKey('copyright')) {
-      cpyrt = data['copyright'] as String;
-    } else {
-      cpyrt = null;
-    }
-    return NasaApod(
-        cpyrt,
-        data['date'] as String,
-        expl,
-        data['hdurl'] as String,
-        data['media_type'] as String,
-        data['service_version'] as String,
-        data['title'] as String,
-        data['url'] as String);
-  }
+  factory NasaApod.fromJson(Json json) => _$NasaApodFromJson(json);
 }

@@ -18,7 +18,7 @@ Future<void> astroPicOfTheDay(ISlashCommandInteractionEvent event) async {
         '$errorEmoji | Could not get pic [code: `${res.statusCode}`]'));
     return;
   }
-  final apodObj = NasaApod.fromJson(json.decode(res.body));
+  final apodObj = NasaApod.fromJson(Json.from(json.decode(res.body) as Map));
   final emb = await CustomEmbedBuilder.builder(event.interaction.guild!.id);
   emb.title = apodObj.title;
   emb.imageUrl = apodObj.hdUrl;

@@ -16,7 +16,7 @@ Future<void> meme(ISlashCommandInteractionEvent event) async {
         '$errorEmoji | Could not get meme [code: `${res.statusCode}`]'));
     return;
   }
-  final memeObj = MemeReddit.fromJson(json.decode(res.body));
+  final memeObj = MemeReddit.fromJson(Json.from(json.decode(res.body) as Map));
   final emb = await CustomEmbedBuilder.builder(event.interaction.guild!.id);
   emb.title = memeObj.title;
   emb.url = memeObj.postLink;
