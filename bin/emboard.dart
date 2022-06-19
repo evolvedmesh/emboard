@@ -19,8 +19,10 @@ Future<void> main(List<String> args) async {
   final parsedArgs = argParser().parse(args);
 
   final confPath = path.join(path.current, 'confidential.yaml');
-  final dynamic readConfJson =
-      loadYaml(await File(confPath).readAsString(encoding: utf8));
+  final readConfJson = Json.from(
+    loadYaml(await File(confPath).readAsString(encoding: utf8)) as Map,
+  );
+
   final confidential = Confidential.fromJson(readConfJson);
 
   final db = await Db.create(confidential.dbUri);

@@ -1,20 +1,26 @@
-import 'package:mongo_dart/mongo_dart.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:nyxx/nyxx.dart';
 
+import '../utils.dart';
+
+part 'points_col.g.dart';
+
+@JsonSerializable()
 class PointsDoc {
+  @JsonKey(name: '_id', fromJson: oidFromJson)
   final String oid;
+
+  @JsonKey(toJson: snowflakeToJson, fromJson: snowflakeFromJson)
   final Snowflake guildId;
+
+  @JsonKey(toJson: snowflakeToJson, fromJson: snowflakeFromJson)
   final Snowflake discordId;
+
   final BigInt points;
 
   PointsDoc(this.oid, this.guildId, this.discordId, this.points);
 
-  static PointsDoc? fromJson(Map<String, dynamic>? data) {
-    if (data == null) return null;
-    return PointsDoc(
-        (data['_id'] as ObjectId).$oid,
-        (data['guildId'] as String).toSnowflake(),
-        (data['discordId'] as String).toSnowflake(),
-        BigInt.parse(data['points'] as String));
+  static PointsDoc? fromJson(Json? json) {
+    return json != null ? _$PointsDocFromJson(json) : null;
   }
 }

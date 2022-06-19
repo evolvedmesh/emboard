@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:args/args.dart';
 import 'package:jaguar/http/http.dart';
+import 'package:mongo_dart/mongo_dart.dart' show ObjectId;
 import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
@@ -9,6 +10,12 @@ import 'blueprints/custom_embed_builder.dart';
 import 'blueprints/guild_config_col.dart';
 import 'command_checks.dart';
 import 'constants.dart';
+
+typedef Json = Map<String, Object?>;
+
+String oidFromJson(String data) => (data as ObjectId).$oid;
+String snowflakeToJson(Snowflake id) => id.toString();
+Snowflake snowflakeFromJson(String id) => id.toSnowflake();
 
 MessageBuilder normalEmbed(String reply) {
   return MessageBuilder.embed(EmbedBuilder()..description = reply);

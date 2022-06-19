@@ -1,3 +1,10 @@
+import 'package:json_annotation/json_annotation.dart';
+
+import '../utils.dart';
+
+part 'meme.g.dart';
+
+@JsonSerializable()
 class MemeReddit {
   final String postLink;
   final String subReddit;
@@ -11,21 +18,11 @@ class MemeReddit {
   final int ups;
 
   /// Alternative previews of image in post
+  @JsonKey(name: 'preview')
   final List<String> previews;
 
   MemeReddit(this.postLink, this.subReddit, this.title, this.url, this.nsfw,
       this.spoiler, this.author, this.ups, this.previews);
 
-  factory MemeReddit.fromJson(dynamic data) {
-    return MemeReddit(
-        data['postLink'] as String,
-        data['subreddit'] as String,
-        data['title'] as String,
-        data['url'] as String,
-        data['nsfw'] as bool,
-        data['spoiler'] as bool,
-        data['author'] as String,
-        data['ups'] as int,
-        (data['preview'] as List<dynamic>).cast<String>());
-  }
+  factory MemeReddit.fromJson(Json json) => _$MemeRedditFromJson(json);
 }
