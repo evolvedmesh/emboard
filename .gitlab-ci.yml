@@ -1,0 +1,41 @@
+image: dart:2.17.5-sdk
+
+stages:
+  - lint
+  - build
+  - deploy
+
+cache:
+  paths:
+    - .pub-cache/global_packages
+
+before_script:
+  - export PATH="$PATH:$HOME/.pub-cache/bin"
+  - dart pub get --no-precompile
+  - dart pub run build_runner build --delete-conflicting-outputs
+
+lint:
+  stage: lint
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push"'
+  script:
+    - dart analyze
+
+build:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push"'
+  stage: build
+  script:
+    - mkdir -p build
+    - dart compile exe bin/emboard.dart -o build/emboard.exe
+  artifacts:
+    paths:
+      - build/emboard.exe
+
+# TODO: implement CD
+# deploy:
+#   rules:
+#     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_BUILD_REF_NAME == "main"'
+#   stage: deploy
+#   script:
+#     - deploy
