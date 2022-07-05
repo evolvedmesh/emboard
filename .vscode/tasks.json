@@ -3,7 +3,7 @@
   "tasks": [
     {
       "label": "pub run build",
-      "dependsOn": "get",
+      "dependsOn": "pub get",
       "group": "build",
       "type": "shell",
       "command": "dart",
@@ -73,5 +73,21 @@
         "instanceLimit": 1
       }
     },
+    {
+      "label": "compile exe",
+      "dependsOn": "pub run build",
+      "type": "shell",
+      "command": "dart",
+      "args": [
+        "compile",
+        "exe",
+        "bin/emboard.dart",
+        "-o",
+        "prod/emboard.exe"
+      ],
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    }
   ]
 }
