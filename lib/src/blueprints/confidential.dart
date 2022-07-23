@@ -6,19 +6,19 @@ part 'confidential.g.dart';
 
 @JsonSerializable()
 class Confidential {
-  @JsonKey(name: 'bot_token')
+  @JsonKey(name: 'botToken')
   final String token;
 
-  @JsonKey(name: 'db_uri')
+  @JsonKey(name: 'dbUri')
   final String dbUri;
 
-  @JsonKey(name: 'nasa_api_key')
+  @JsonKey(name: 'nasaApiKey')
   final String nasaApiKey;
 
-  @JsonKey(name: 'dash_api_key_hash')
+  @JsonKey(name: 'dashApiKeyHash')
   final String dashApiKeyHash;
 
-  @JsonKey(name: 'ssl_cert_pass')
+  @JsonKey(name: 'sslCertPass')
   final String sslCertPass;
   final String topggToken;
 

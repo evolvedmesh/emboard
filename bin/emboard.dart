@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 
+import 'package:emboard/src/cooldown_command_bucket.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
@@ -11,9 +12,9 @@ import 'package:emboard/export.dart';
 import 'package:yaml/yaml.dart';
 
 Future<void> main(List<String> args) async {
-  // Blocking stuff
-  final cert = File(path.join(path.current, 'cert.pem')).readAsBytesSync();
-  final key = File(path.join(path.current, 'key.pem')).readAsBytesSync();
+  final cert = await File(path.join(path.current, 'cert.pem')).readAsBytes();
+  final key = await File(path.join(path.current, 'key.pem')).readAsBytes();
+
   // ..
 
   final parsedArgs = argParser().parse(args);
@@ -30,9 +31,7 @@ Future<void> main(List<String> args) async {
 
   final bot = NyxxFactory.createNyxxWebsocket(
       confidential.token, GatewayIntents.allUnprivileged)
-    ..registerPlugin(Logging())
-    ..registerPlugin(CliIntegration())
-    ..registerPlugin(IgnoreExceptions());
+    ..registerPlugin(CliIntegration());
   await bot.connect();
 
   Globals.init(
@@ -45,13 +44,20 @@ Future<void> main(List<String> args) async {
       bot,
       parsedArgs['dart-env'] == 'dev');
 
+  if (Globals.isDev) {
+    bot.registerPlugin(Logging());
+  }
+  if (!Globals.isDev) {
+    bot.registerPlugin(IgnoreExceptions());
+  }
+
   print(cyanStr('in development?: ${Globals.isDev}'));
 
   // event registration
   bot.onReady.listen(onReady);
   bot.eventsWs.onGuildCreate.listen(onGuildJoin);
 
-  // presence
+  // PERIODIC_JOB(mins): 2
   await loopTaskAsync(const Duration(minutes: 2), (timer) async {
     bot.setPresence(PresenceBuilder.of(
         activity: ActivityBuilder(
@@ -73,7 +79,6 @@ Future<void> main(List<String> args) async {
     ..registerSlashCommand(warningsCommand)
     // fun commands
     ..registerSlashCommand(memeCommand)
-    ..registerSlashCommand(cryptoCommand)
     ..registerSlashCommand(spaceCommand)
     // leaderboard management commands
     ..registerSlashCommand(addPointsCommand)
@@ -85,13 +90,15 @@ Future<void> main(List<String> args) async {
     ..registerSlashCommand(muteCommand)
     ..registerSlashCommand(unmuteCommand)
     ..registerSlashCommand(clearWarningsCommand)
-    // ..registerSlashCommand(banCommand)
     ..registerSlashCommand(unbanCommand)
-    ..registerSlashCommand(kickCommand)
     ..registerSlashCommand(purgeCommand)
     // config commands
     ..registerSlashCommand(configCommand)
     ..syncOnReady();
+
+  // init cooldown bucket
+  Globals.commandBucket =
+      CommandCooldownBucket.createEmptyBucket(Globals.commandAmount);
 
   /*
    * Dashboard API

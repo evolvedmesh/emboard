@@ -7,7 +7,7 @@ import '../../utils.dart';
 /// Command that bans a user from server
 ///
 /// - *This command is guild only*
-@Deprecated('Don\'t use until removal of deprecation')
+@Deprecated('Deprecated in favor of discord\'s in-built command')
 Future<void> ban(
     ISlashCommandInteractionEvent event, GuildConfigDoc? configDoc) async {
   // args

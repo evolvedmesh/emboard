@@ -5,8 +5,8 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/custom_embed_builder.dart';
-import '../../utils.dart';
 import '../../db_api/warnings.dart';
+import '../../utils.dart';
 
 /// Command that gets warnings of said user in said guild
 ///

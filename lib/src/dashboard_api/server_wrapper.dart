@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:jaguar/jaguar.dart';
+import 'package:nanoid/async.dart';
 
 import '../blueprints/confidential.dart';
 import '../globals.dart';
@@ -38,8 +39,8 @@ abstract class ServerWrapper {
         return await botStatsEndpoint(ctx);
       } on MiddlewareException catch (e) {
         return Response.json(null, statusCode: e.statusCode);
-      } catch (e) {
-        return res500();
+      } catch (e, trace) {
+        return res500(e, trace, await nanoid());
       }
     });
     server.getJson('/emboard/get_guild/:guildId', (ctx) async {
@@ -50,8 +51,8 @@ abstract class ServerWrapper {
         return await guildEndpoint(ctx);
       } on MiddlewareException catch (e) {
         return Response.json(null, statusCode: e.statusCode);
-      } catch (e) {
-        return res500();
+      } catch (e, trace) {
+        return res500(e, trace, await nanoid());
       }
     });
 
@@ -64,8 +65,8 @@ abstract class ServerWrapper {
         return await sendEmbedEndpoint(ctx);
       } on MiddlewareException catch (e) {
         return Response.json(null, statusCode: e.statusCode);
-      } catch (e) {
-        return res500();
+      } catch (e, trace) {
+        return res500(e, trace, await nanoid());
       }
     });
   }

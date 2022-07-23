@@ -2,9 +2,9 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
-import '../../utils.dart';
 import '../../constants.dart';
 import '../../db_api/guild_config.dart';
+import '../../utils.dart';
 
 /// Command that sets point log channel
 ///
@@ -19,7 +19,6 @@ Future<void> setPointLogChannel(
   await event
       .respond(normalEmbed('$successEmoji | point log channel changed!'));
   final chan = event.client.channels.values
-      .toList()
       .findOne((c) => c.id == toSetChannel.toSnowflake()) as ITextChannel;
   try {
     await chan

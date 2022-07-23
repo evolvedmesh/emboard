@@ -3,9 +3,9 @@ import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
 import '../../blueprints/points_col.dart';
-import '../../utils.dart';
 import '../../db_api/points.dart';
 import '../../db_api/premium_guilds.dart';
+import '../../utils.dart';
 
 /// Command that adds points to said user in said guild
 ///

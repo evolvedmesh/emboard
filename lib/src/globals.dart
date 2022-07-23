@@ -1,3 +1,5 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:nyxx/nyxx.dart';
 
@@ -22,8 +24,9 @@ abstract class Globals {
   /// Hashed key for internal dashboard api
   static late final String dashApiKeyHash;
   static late final INyxxWebsocket bot;
-  static final commandBucket = CooldownCommandBucket();
+  static late final CommandCooldownBucket commandBucket;
   static late final bool isDev;
+  static int commandAmount = 0;
 
   /*
    * Methods 

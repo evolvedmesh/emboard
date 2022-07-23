@@ -5,17 +5,19 @@ import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import 'utils.dart';
 
-Map<String, BucketCommand> createEmptyBucket() {
-  final Map<String, BucketCommand> m = {};
-  for (var i = 0; i <= 21; i++) {
-    final key = (1000 + i).toString();
-    m[key] = BucketCommand(key, List.empty(growable: true));
-  }
-  return m;
-}
+class CommandCooldownBucket {
+  final Map<String, BucketCommand> bucket;
 
-class CooldownCommandBucket {
-  static final Map<String, BucketCommand> bucket = createEmptyBucket();
+  CommandCooldownBucket(this.bucket);
+
+  factory CommandCooldownBucket.createEmptyBucket(int commandAmount) {
+    final Map<String, BucketCommand> m = {};
+    for (var i = 0; i <= commandAmount; i++) {
+      final key = (1000 + i).toString();
+      m[key] = BucketCommand(key, List.empty(growable: true));
+    }
+    return CommandCooldownBucket(m);
+  }
 
   BucketGuildUser? findUser(
       String commandId, ISlashCommandInteractionEvent event) {

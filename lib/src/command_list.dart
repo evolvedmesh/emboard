@@ -34,6 +34,7 @@ import 'utils.dart';
 
 final pingCommand =
     SlashCommandBuilder('ping', 'Get bot latency in milliseconds', [])
+      ..preRegistration()
       ..registerHandler((event) async {
         try {
           // const commandId = '1000';
@@ -42,14 +43,15 @@ final pingCommand =
           // command
           await ping(event);
         } on CommandException catch (e) {
-          await event.respond(normalEmbed(e.message));
+          await event.respond(normalEmbed(e.message), hidden: e.hidden);
         } catch (e, trace) {
-          await fatalErrorResponse(event, e, trace);
+          await fatalCommandErrorResponse(event, e, trace);
         }
       });
 
 final leaderboardCommand =
     SlashCommandBuilder('leaderboard', 'Get server\'s leaderboard', [])
+      ..preRegistration()
       ..registerHandler((event) async {
         try {
           const commandId = '1001';
@@ -61,14 +63,15 @@ final leaderboardCommand =
           // command
           await leaderboard(event);
         } on CommandException catch (e) {
-          await event.respond(normalEmbed(e.message));
+          await event.respond(normalEmbed(e.message), hidden: e.hidden);
         } catch (e, trace) {
-          await fatalErrorResponse(event, e, trace);
+          await fatalCommandErrorResponse(event, e, trace);
         }
       });
 
 final checkStatsCommand = SlashCommandBuilder('checkstats',
     'Get points of yourself or mentioned user', [userArgCheckStats])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       const commandId = '1002';
@@ -79,14 +82,15 @@ final checkStatsCommand = SlashCommandBuilder('checkstats',
       // command
       await checkStats(event);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
 final warningsCommand = SlashCommandBuilder(
     'warnings', 'Get warnings of yourself or mentioned user', [userArgWarnings])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       const commandId = '1003';
@@ -98,9 +102,9 @@ final warningsCommand = SlashCommandBuilder(
       // command
       await warnings(event);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -110,6 +114,7 @@ final warningsCommand = SlashCommandBuilder(
 
 final memeCommand =
     SlashCommandBuilder('meme', 'Replies with a random meme from r/memes', [])
+      ..preRegistration()
       ..registerHandler((event) async {
         try {
           const commandId = '1004';
@@ -119,39 +124,42 @@ final memeCommand =
           // command
           await meme(event);
         } on CommandException catch (e) {
-          await event.respond(normalEmbed(e.message));
+          await event.respond(normalEmbed(e.message), hidden: e.hidden);
         } catch (e, trace) {
-          await fatalErrorResponse(event, e, trace);
+          await fatalCommandErrorResponse(event, e, trace);
         }
       });
 
-final cryptoCommand =
-    SlashCommandBuilder('crypto', 'Commands related to crypto', [
-  CommandOptionBuilder(
-      CommandOptionType.subCommand, 'price', 'Check price of a coin',
-      options: [symbolArgCryptoPrice])
-    ..registerHandler((event) async {
-      try {
-        const commandId = '1005';
-        // custom checks
-        await commandCooldownCheck(event, commandId,
-            duration: const Duration(seconds: 20));
-        // command
-        await cryptoPrice(event);
-      } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
-      } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
-      }
-    })
-]);
+// final cryptoCommand =
+//     SlashCommandBuilder('crypto', 'Commands related to crypto', [
+//   CommandOptionBuilder(
+//       CommandOptionType.subCommand, 'price', 'Check price of a coin',
+//       options: [symbolArgCryptoPrice])
+//     ..preRegistration()
+//     ..registerHandler((event) async {
+//       try {
+//         const commandId = '1005';
+//         // custom checks
+//         await commandCooldownCheck(event, commandId,
+//             duration: const Duration(seconds: 20));
+//         // command
+//         await cryptoPrice(event);
+//       } on CommandException catch (e) {
+//         await event.respond(normalEmbed(e.message), hidden: e.hidden);
+//       } catch (e, trace) {
+//         await fatalErrorResponse(event, e, trace);
+//       }
+//     })
+// ]);
 
 final spaceCommand = SlashCommandBuilder('space', 'Commands related to space', [
   CommandOptionBuilder(
     CommandOptionType.subCommand,
     'apod',
     'Astronomy picture of the day',
-  )..registerHandler((event) async {
+  )
+    ..preRegistration()
+    ..registerHandler((event) async {
       try {
         const commandId = '1006';
         // custom checks
@@ -160,9 +168,9 @@ final spaceCommand = SlashCommandBuilder('space', 'Commands related to space', [
         // command
         await astroPicOfTheDay(event);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     })
 ]);
@@ -175,6 +183,7 @@ final addPointsCommand = SlashCommandBuilder(
     'addpoints',
     'Add points to the mentioned user(s)',
     [pointsArgAddPoints, usersArgAddPoints])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1007';
@@ -188,9 +197,9 @@ final addPointsCommand = SlashCommandBuilder(
       // command
       await addPoints(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -198,6 +207,7 @@ final removePointsCommand = SlashCommandBuilder(
     'removepoints',
     'Remove points from the mentioned user(s)',
     [pointsArgRemovePoints, usersArgRemovePoints])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1008';
@@ -211,14 +221,15 @@ final removePointsCommand = SlashCommandBuilder(
       // command
       await removePoints(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
 final clearPointsCommand = SlashCommandBuilder('clearpoints',
     'Clear points from the mentioned user(s)', [usersArgClearPoints])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1009';
@@ -232,9 +243,9 @@ final clearPointsCommand = SlashCommandBuilder('clearpoints',
       // command
       await clearPoints(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -244,6 +255,7 @@ final clearPointsCommand = SlashCommandBuilder('clearpoints',
 
 final warnCommand =
     SlashCommandBuilder('warn', 'Warn a user', [userArgWarn, reasonArgWarn])
+      ..preRegistration()
       ..registerHandler((event) async {
         try {
           // const commandId = '1010';
@@ -257,14 +269,15 @@ final warnCommand =
           // command
           await warn(event, configDoc);
         } on CommandException catch (e) {
-          await event.respond(normalEmbed(e.message));
+          await event.respond(normalEmbed(e.message), hidden: e.hidden);
         } catch (e, trace) {
-          await fatalErrorResponse(event, e, trace);
+          await fatalCommandErrorResponse(event, e, trace);
         }
       });
 
 final removeWarningCommand = SlashCommandBuilder('removewarning',
     'Remove a warning from a user', [userArgRemoveWarning, idArgRemoveWarning])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1011';
@@ -278,14 +291,15 @@ final removeWarningCommand = SlashCommandBuilder('removewarning',
       // command
       await removeWarning(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
 final clearWarningsCommand = SlashCommandBuilder(
     'clearwarnings', 'Clears all warnings from a user', [userArgClearWarnings])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1012';
@@ -299,9 +313,9 @@ final clearWarningsCommand = SlashCommandBuilder(
       // command
       await clearWarnings(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -310,6 +324,7 @@ final muteCommand = SlashCommandBuilder(
     'Mutes user until specified duration ends | '
         'Utilizes discord native timeout',
     [userArgMute, timeoutUntilArgMute, reasonArgMute])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1013';
@@ -323,9 +338,9 @@ final muteCommand = SlashCommandBuilder(
       // command
       await mute(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -333,6 +348,7 @@ final unmuteCommand = SlashCommandBuilder(
     'unmute',
     'Unmutes user | Utilizes discord native timeout',
     [userArgUnmute, reasonArgUnmute])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1014';
@@ -346,35 +362,37 @@ final unmuteCommand = SlashCommandBuilder(
       // command
       await unmute(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
-final banCommand = SlashCommandBuilder('ban', 'Bans a user from the server',
-    [userArgBan, reasonArgBan, delMsgDaysArgBan])
-  ..registerHandler((event) async {
-    try {
-      // const commandId = '1015';
-      // global check
-      await globalCommandCheck(event);
-      // prerequisites
-      final guildId = event.interaction.guild!.id.toString();
-      final configDoc = await getGuildConfig(guildId);
-      // custom checks
-      await modRoleCheck(event, configDoc);
-      // command
-      // await ban(event, configDoc);
-    } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
-    } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
-    }
-  });
+// final banCommand = SlashCommandBuilder('ban', 'Bans a user from the server',
+//     [userArgBan, reasonArgBan, delMsgDaysArgBan])
+//   ..preRegistration()
+//   ..registerHandler((event) async {
+//     try {
+//       // const commandId = '1015';
+//       // global check
+//       await globalCommandCheck(event);
+//       // prerequisites
+//       final guildId = event.interaction.guild!.id.toString();
+//       final configDoc = await getGuildConfig(guildId);
+//       // custom checks
+//       await modRoleCheck(event, configDoc);
+//       // command
+//       // await ban(event, configDoc);
+//     } on CommandException catch (e) {
+//       await event.respond(normalEmbed(e.message), hidden: e.hidden);
+//     } catch (e, trace) {
+//       await fatalErrorResponse(event, e, trace);
+//     }
+//   });
 
 final unbanCommand = SlashCommandBuilder(
     'unban', 'Unbans a user from the server', [idArgUnBan, reasonArgUnBan])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       // const commandId = '1016';
@@ -388,35 +406,37 @@ final unbanCommand = SlashCommandBuilder(
       // command
       await unban(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
-final kickCommand = SlashCommandBuilder(
-    'kick', 'Kicks a user from the server', [userArgKick, reasonArgKick])
-  ..registerHandler((event) async {
-    try {
-      // const commandId = '1017';
-      // global check
-      await globalCommandCheck(event);
-      // prerequisites
-      final guildId = event.interaction.guild!.id.toString();
-      final configDoc = await getGuildConfig(guildId);
-      // custom checks
-      await modRoleCheck(event, configDoc);
-      // command
-      await kick(event, configDoc);
-    } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
-    } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
-    }
-  });
+// final kickCommand = SlashCommandBuilder(
+//     'kick', 'Kicks a user from the server', [userArgKick, reasonArgKick])
+//   ..preRegistration()
+//   ..registerHandler((event) async {
+//     try {
+//       // const commandId = '1017';
+//       // global check
+//       await globalCommandCheck(event);
+//       // prerequisites
+//       final guildId = event.interaction.guild!.id.toString();
+//       final configDoc = await getGuildConfig(guildId);
+//       // custom checks
+//       await modRoleCheck(event, configDoc);
+//       // command
+//       await kick(event, configDoc);
+//     } on CommandException catch (e) {
+//       await event.respond(normalEmbed(e.message), hidden: e.hidden);
+//     } catch (e, trace) {
+//       await fatalErrorResponse(event, e, trace);
+//     }
+//   });
 
 final purgeCommand = SlashCommandBuilder('purge',
     'Purges said amount of messages from channel', [purgeAmountArgPurge])
+  ..preRegistration()
   ..registerHandler((event) async {
     try {
       const commandId = '1018';
@@ -433,9 +453,9 @@ final purgeCommand = SlashCommandBuilder('purge',
       // command
       await purge(event, configDoc);
     } on CommandException catch (e) {
-      await event.respond(normalEmbed(e.message));
+      await event.respond(normalEmbed(e.message), hidden: e.hidden);
     } catch (e, trace) {
-      await fatalErrorResponse(event, e, trace);
+      await fatalCommandErrorResponse(event, e, trace);
     }
   });
 
@@ -449,6 +469,7 @@ final configCommand =
   CommandOptionBuilder(CommandOptionType.subCommand, 'set-point-log-channel',
       'Set mentioned channel to log changes in leaderboard',
       options: [channelArgSetPointLogChannel])
+    ..preRegistration()
     ..registerHandler((event) async {
       try {
         // const commandId = '1019';
@@ -462,15 +483,16 @@ final configCommand =
         // command
         await setPointLogChannel(event, configDoc);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     }),
   // set bot log channel
   CommandOptionBuilder(CommandOptionType.subCommand, 'set-bot-log-channel',
       'Set mentioned channel to log important bot usage messages',
       options: [channelArgSetBotLogChannel])
+    ..preRegistration()
     ..registerHandler((event) async {
       try {
         // const commandId = '1020';
@@ -484,15 +506,16 @@ final configCommand =
         // command
         await setBotLogChannel(event, configDoc);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     }),
   // set ban on warns
   CommandOptionBuilder(CommandOptionType.subCommand, 'set-ban-on-warns',
       'Set ban on warns to ban users upon specific amount of warnings',
       options: [amountArgSetBanOnWarns])
+    ..preRegistration()
     ..registerHandler((event) async {
       try {
         // const commandId = '1021';
@@ -506,15 +529,16 @@ final configCommand =
         // command
         await setBanOnWarns(event, configDoc);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     }),
   // set point giver role
   CommandOptionBuilder(CommandOptionType.subCommand, 'set-point-giver-role',
       'Allow making changes to leaderboard to this role',
       options: [roleArgSetPointGiverRole])
+    ..preRegistration()
     ..registerHandler((event) async {
       try {
         // const commandId = '1022';
@@ -528,15 +552,16 @@ final configCommand =
         // command
         await setPointGiverRole(event, configDoc);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     }),
   // set mod role
   CommandOptionBuilder(CommandOptionType.subCommand, 'set-mod-role',
       'Allow usage of moderation commands to this role',
       options: [roleArgSetModRole])
+    ..preRegistration()
     ..registerHandler((event) async {
       try {
         // const commandId = '1023';
@@ -550,9 +575,9 @@ final configCommand =
         // command
         await setModRole(event, configDoc);
       } on CommandException catch (e) {
-        await event.respond(normalEmbed(e.message));
+        await event.respond(normalEmbed(e.message), hidden: e.hidden);
       } catch (e, trace) {
-        await fatalErrorResponse(event, e, trace);
+        await fatalCommandErrorResponse(event, e, trace);
       }
     }),
 ]);

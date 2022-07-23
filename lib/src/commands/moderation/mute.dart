@@ -10,6 +10,7 @@ import '../../utils.dart';
 /// Makes use of discord's native timeout feature
 ///
 /// - *This command is guild only*
+@Deprecated('Deprecated in favor of discord\'s in-built command')
 Future<void> mute(
     ISlashCommandInteractionEvent event, GuildConfigDoc? configDoc) async {
   // args
@@ -33,7 +34,7 @@ Future<void> mute(
       return;
     }
 
-    await fatalErrorResponse(event, e, trace);
+    await fatalCommandErrorResponse(event, e, trace);
     return;
   }
   await event.respond(normalEmbed(

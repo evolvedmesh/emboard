@@ -1,14 +1,13 @@
 import 'dart:convert';
 
+import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
-import 'db_api/premium_guilds.dart';
-import 'package:nyxx/nyxx.dart';
-
 import 'blueprints/guild_config_col.dart';
+import 'constants.dart';
+import 'db_api/premium_guilds.dart';
 import 'globals.dart';
 import 'utils.dart';
-import 'constants.dart';
 
 /*
  * Command check execptions
@@ -17,8 +16,9 @@ import 'constants.dart';
 class CommandException implements Exception {
   /// This string will be the reply to command
   final String message;
+  final bool hidden;
 
-  CommandException({this.message = ''});
+  CommandException({this.message = '', this.hidden = true});
 }
 
 /*
@@ -105,7 +105,6 @@ Future<void> commandCooldownCheck(
     await Globals.commandBucket.triggerCooldown(commandId, event, duration);
     return;
   } else {
-    print(user.cooldownStatus(duration).inCooldown);
     final userCooldownStatus = user.cooldownStatus(duration);
     if (!userCooldownStatus.inCooldown) {
       await Globals.commandBucket.triggerCooldown(commandId, event, duration);
@@ -131,28 +130,16 @@ Future<void> isGuildPremium(ISlashCommandInteractionEvent event) async {
  */
 
 /// Respond to server error with specified command id
-Future<void> fatalErrorResponse(
-    ISlashCommandInteractionEvent event, Object error, StackTrace trace,
+Future<void> fatalCommandErrorResponse(
+    ISlashCommandInteractionEvent event, Object error, StackTrace stackTrace,
     {bool disable = false}) async {
   if (disable) {
     print(error);
-    print(trace);
+    print(stackTrace);
     return;
   }
   final interactionId = event.interaction.id.toString();
   await event.respond(normalEmbed('Fatal error | Error code: $interactionId'));
 
-  final reportChan = event.client.channels.values
-      .toList()
-      .findOne((c) => c.id == errReportChannel.toSnowflake()) as ITextChannel;
-
-  final errString = StringBuffer();
-  errString.write('STACK TRACE \n\n $error \n');
-  errString.write(trace.toString());
-  final bytes = utf8.encode(errString.toString());
-  final discAttachment =
-      AttachmentBuilder.bytes(bytes, 'stack_trace_$interactionId.txt');
-  final report = MessageBuilder.content('Error report | ID:$interactionId');
-  report.addAttachment(discAttachment);
-  await reportChan.sendMessage(report);
+  await fataErrorResponse(error, stackTrace, interactionId);
 }

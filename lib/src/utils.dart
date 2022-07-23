@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:args/args.dart';
 import 'package:jaguar/http/http.dart';
@@ -10,10 +11,11 @@ import 'blueprints/custom_embed_builder.dart';
 import 'blueprints/guild_config_col.dart';
 import 'command_checks.dart';
 import 'constants.dart';
+import 'globals.dart';
 
 typedef Json = Map<String, Object?>;
 
-String oidFromJson(String data) => (data as ObjectId).$oid;
+String oidFromJson(dynamic rawId) => (rawId as ObjectId).$oid;
 String snowflakeToJson(Snowflake id) => id.toString();
 Snowflake snowflakeFromJson(String id) => id.toSnowflake();
 
@@ -124,6 +126,7 @@ Future<void> unbanWrapper(
 }
 
 /// Wrapper around discord native timeout - mute
+@Deprecated('Deprecated in favor of discord\'s in-built command')
 Future<void> muteWrapper(
     ISlashCommandInteractionEvent event,
     GuildConfigDoc configDoc,
@@ -154,20 +157,6 @@ Future<void> unmuteWrapper(
       builder: MemberBuilder()..timeoutUntil = null);
   await logActivity(event, configDoc.botLogChan,
       '<@${moderator.id}> **unmuted** <@${toBeUnMuted.id}>');
-}
-
-extension ListUtils<T> on List<T> {
-  /// Find a single element in a list
-  ///
-  /// *returns `null` if element was not found*
-  T? findOne(bool Function(T element) test) {
-    for (final item in this) {
-      if (test(item)) {
-        return item;
-      }
-    }
-    return null;
-  }
 }
 
 extension IterableUtils<T> on Iterable<T> {
@@ -271,7 +260,9 @@ StringResponse res404() {
 }
 
 /// Jaguar 500: Server error response
-StringResponse res500() {
+Future<StringResponse> res500(
+    Object error, StackTrace stackTrace, String errorId) async {
+  await fataErrorResponse(error, stackTrace, errorId);
   return Response.json(<String, dynamic>{}, statusCode: 500);
 }
 
@@ -383,6 +374,48 @@ ArgParser argParser() {
 String cyanStr(String str) {
   return '\x1b[36m$str\x1b[0m';
 }
+
+void _addToCommandAmount() {
+  Globals.commandAmount += 1;
+}
+
+Future<void> fataErrorResponse(
+    Object error, StackTrace stackTrace, String errorId) async {
+  final reportChan = Globals.bot.channels.values
+      .toList()
+      .findOne((c) => c.id == errReportChannel.toSnowflake()) as ITextChannel;
+
+  final errString = StringBuffer();
+  errString.write('STACK TRACE \n\n $error \n');
+  errString.write(stackTrace.toString());
+  final bytes = utf8.encode(errString.toString());
+  final discAttachment =
+      AttachmentBuilder.bytes(bytes, 'stack_trace_$errorId.txt');
+  final report = MessageBuilder.content('Error report | ID:$errorId');
+  report.addAttachment(discAttachment);
+  await reportChan.sendMessage(report);
+}
+
+/**
+ * Extensions
+ */
+///
+
+extension SlashCommandBuilderUtils on SlashCommandBuilder {
+  void preRegistration() {
+    _addToCommandAmount();
+  }
+}
+
+extension CommandOptionBuilderUtils on CommandOptionBuilder {
+  void preRegistration() {
+    _addToCommandAmount();
+  }
+}
+
+/**
+ * Objects
+ */
 
 /// Custom exception for API middleware
 ///

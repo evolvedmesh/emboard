@@ -1,5 +1,5 @@
-import 'package:nyxx/nyxx.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:nyxx/nyxx.dart';
 
 import '../utils.dart';
 

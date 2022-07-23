@@ -8,6 +8,7 @@ import '../../constants.dart';
 /// Command that kicks a user from the server
 ///
 /// - *This command is guild only*
+@Deprecated('Deprecated in favor of discord\'s in-built command')
 Future<void> kick(
     ISlashCommandInteractionEvent event, GuildConfigDoc? configDoc) async {
   // args

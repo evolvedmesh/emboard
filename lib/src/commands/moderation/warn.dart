@@ -2,8 +2,8 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
-import '../../utils.dart';
 import '../../db_api/warnings.dart';
+import '../../utils.dart';
 
 /// Command that warns a user
 ///

@@ -1,9 +1,9 @@
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
-import '../../utils.dart';
 import '../../constants.dart';
 import '../../db_api/warnings.dart' as warn_api;
+import '../../utils.dart';
 
 /// Command that clears all warnings from a user
 ///
