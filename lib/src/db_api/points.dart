@@ -53,7 +53,7 @@ Future<void> removePointsFromUser(
     final ins = <String, dynamic>{
       'guildId': guildId,
       'discordId': discordId,
-      'points': pointsToRemove,
+      'points': pointsToRemove.toString(),
       'username': user.tag
     };
     await Globals.pointsCol.insertOne(ins);

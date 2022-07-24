@@ -2,6 +2,7 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
+import '../../command_checks.dart';
 import '../../db_api/points.dart';
 import '../../utils.dart';
 
@@ -15,6 +16,12 @@ Future<void> removePoints(
   // args
   final pointsArg = event.getArg('points').value as String;
   final usersArg = event.getArg('users').value as String;
+  // points validity check
+  try {
+    BigInt.parse(pointsArg);
+  } on FormatException {
+    CommandException(message: 'Invalid points!');
+  }
   // procesed args
   final pointsToRemove = BigInt.parse(pointsArg);
   final userIds = extractIdsFromMentions(usersArg);

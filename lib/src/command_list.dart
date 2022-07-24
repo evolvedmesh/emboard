@@ -1,15 +1,12 @@
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import 'command_checks.dart';
-import 'commands/fun/crypto_price.dart';
 import 'commands/fun/meme.dart';
 import 'commands/fun/space_potd.dart';
 import 'commands/leaderboard_management/add_points.dart';
 import 'commands/leaderboard_management/clear_points.dart';
 import 'commands/leaderboard_management/remove_points.dart';
-import 'commands/moderation/ban.dart';
 import 'commands/moderation/clear_warnings.dart';
-import 'commands/moderation/kick.dart';
 import 'commands/moderation/mute.dart';
 import 'commands/moderation/purge.dart';
 import 'commands/moderation/remove_warning.dart';
