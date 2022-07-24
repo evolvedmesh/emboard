@@ -17,7 +17,7 @@ Future<void> warn(
   final guild = await event.interaction.guild!.getOrDownload();
   final warneeMember = await guild.fetchMember(userId.toSnowflake());
   final warnId = event.interaction.id.toString();
-  final modId = event.interaction.userAuthor!.id.id.toString();
+  final modId = event.interaction.userAuthor!.id.toString();
   await addWarn(guild.id.toString(), userId, warnId, modId, reason: reason);
   await event.respond(normalEmbed('Warned <@$userId> | Reason: `$reason`'));
   // dm

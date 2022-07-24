@@ -7,6 +7,6 @@ void onReady(IReadyEvent event) {
 }
 
 Future<void> onGuildJoin(IGuildCreateEvent event) async {
-  final guildId = event.guild.id.id.toString();
+  final guildId = event.guild.id.toString();
   await addGuildConfig(guildId);
 }

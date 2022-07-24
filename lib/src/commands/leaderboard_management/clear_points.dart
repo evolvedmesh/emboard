@@ -23,12 +23,12 @@ Future<void> clearPoints(
     return;
   }
   // implementation
-  final guildId = event.interaction.guild!.id.id.toString();
+  final guildId = event.interaction.guild!.id.toString();
   final users = List<IUser>.empty(growable: true);
   for (var i = 0; i < userIds.length; i++) {
     final user = await event.client.httpEndpoints.fetchUser(userIds[i]);
     users.add(user);
-    await clearPointsFromUser(guildId, user.id.id.toString());
+    await clearPointsFromUser(guildId, user.id.toString());
   }
 
   final userStr = StringBuffer();

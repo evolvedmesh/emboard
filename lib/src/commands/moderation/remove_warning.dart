@@ -10,7 +10,7 @@ import '../../utils.dart';
 /// - *This command is guild only*
 Future<void> removeWarning(
     ISlashCommandInteractionEvent event, GuildConfigDoc? configDoc) async {
-  final guildId = event.interaction.guild!.id.id.toString();
+  final guildId = event.interaction.guild!.id.toString();
   // args
   final userId = event.getArg('user').value as String;
   final warnId = event.getArg('id').value as String;

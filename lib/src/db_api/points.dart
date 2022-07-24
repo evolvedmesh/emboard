@@ -21,7 +21,7 @@ Future<PointsDoc?> getPoints(String guildId, String discordId) async {
 
 Future<void> addPointsToUser(
     String guildId, IMember user, BigInt points) async {
-  final discordId = user.id.id.toString();
+  final discordId = user.id.toString();
   final doc = await getPoints(guildId, discordId);
   if (doc == null) {
     final ins = <String, dynamic>{
@@ -46,7 +46,7 @@ Future<void> addPointsToUser(
 
 Future<void> removePointsFromUser(
     String guildId, IUser user, BigInt points) async {
-  final discordId = user.id.id.toString();
+  final discordId = user.id.toString();
   final doc = await getPoints(guildId, discordId);
   if (doc == null) {
     final pointsToRemove = BigInt.zero - points;

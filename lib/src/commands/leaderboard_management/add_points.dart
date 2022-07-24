@@ -41,7 +41,7 @@ Future<void> addPoints(
   }
   // implementation
   final guildObj = await event.interaction.guild!.getOrDownload();
-  final guildId = event.interaction.guild!.id.id.toString();
+  final guildId = event.interaction.guild!.id.toString();
   final users = List<IMember>.empty(growable: true);
   for (var i = 0; i < userIds.length; i++) {
     final user = await guildObj.fetchMember(userIds[i]);
