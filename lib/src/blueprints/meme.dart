@@ -7,7 +7,7 @@ part 'meme.g.dart';
 @JsonSerializable()
 class MemeReddit {
   final String postLink;
-  final String subReddit;
+  final String subreddit;
   final String title;
   final String url;
   final bool nsfw;
@@ -21,7 +21,7 @@ class MemeReddit {
   @JsonKey(name: 'preview')
   final List<String> previews;
 
-  MemeReddit(this.postLink, this.subReddit, this.title, this.url, this.nsfw,
+  MemeReddit(this.postLink, this.subreddit, this.title, this.url, this.nsfw,
       this.spoiler, this.author, this.ups, this.previews);
 
   factory MemeReddit.fromJson(Json json) => _$MemeRedditFromJson(json);
