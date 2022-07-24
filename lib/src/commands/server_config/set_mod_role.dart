@@ -21,7 +21,7 @@ Future<void> setModRole(
       event,
       configDoc!.botLogChan,
       '${event.interaction.userAuthor!.mention} '
-      'set moderator role to <&@$role>');
+      'set moderator role to <@&$role>');
 }
 
 /*

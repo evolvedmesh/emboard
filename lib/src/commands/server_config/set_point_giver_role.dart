@@ -21,7 +21,7 @@ Future<void> setPointGiverRole(
       event,
       configDoc!.botLogChan,
       '${event.interaction.userAuthor!.mention} '
-      'set point giver role to <&@$role>');
+      'set point giver role to <@&$role>');
 }
 
 /*
