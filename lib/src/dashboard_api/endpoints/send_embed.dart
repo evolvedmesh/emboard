@@ -2,19 +2,20 @@ import 'package:jaguar/http/http.dart';
 import 'package:nanoid/async.dart';
 import 'package:nyxx/nyxx.dart';
 
+import '../../blueprints/embed.dart';
 import '../../globals.dart';
 import '../../utils.dart';
 
 Future<Response> sendEmbedEndpoint(Context ctx) async {
-  final body = await ctx.bodyAsJsonMap();
-  final channelId = body['payload']['channel'] as String;
-  final mapEmbed = body['payload']['embed'] as Json;
-  final guildId = (body['payload']['guild'] as String).toSnowflake();
+  final body = await ctx.bodyAsJsonMap() as Json;
+  final bodyAsObject = ApiEmbed.fromJson(body);
   try {
-    final embed = await convJsonEmbed(guildId, mapEmbed);
+    final embed =
+        await convJsonEmbed(bodyAsObject.guildId, bodyAsObject.payload);
     final guildChannels = Globals.bot.guilds.values.first.channels.toList();
-    final channel = guildChannels
-        .findOne((guild) => guild.id.toString() == channelId) as ITextChannel?;
+    final channel =
+        guildChannels.findOne((guild) => guild.id == bodyAsObject.channelId)
+            as ITextChannel?;
     if (channel == null) {
       return res400();
     }

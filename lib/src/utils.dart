@@ -8,6 +8,7 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import 'blueprints/custom_embed_builder.dart';
+import 'blueprints/embed.dart';
 import 'blueprints/guild_config_col.dart';
 import 'command_checks.dart';
 import 'constants.dart';
@@ -278,69 +279,63 @@ class HttpErrorReqExecException implements Exception {
 }
 
 Future<CustomEmbedBuilder> convJsonEmbed(
-    Snowflake guildId, Map<String, dynamic> mapEmbed) async {
+    Snowflake guildId, DiscordEmbed embedObject) async {
   final embed = await CustomEmbedBuilder.builder(guildId);
   // title
-  if (mapEmbed['title'] != null) {
-    final mTitle = mapEmbed['title'] as String;
-    if (mTitle.length > 256) {
-      throw HttpErrorReqExecException(res400);
+  if (embedObject.title != null) {
+    if (embedObject.title!.length > 256) {
+      throw MiddlewareException(
+          message: 'Title should not be > 256 chars', statusCode: 400);
     }
-    embed.title = mTitle;
-  } else {
-    embed.title = null;
+    embed.title = embedObject.title;
   }
   // title url
-  if (mapEmbed['url'] != null) {
-    final mUrl = mapEmbed['url'] as String;
-    embed.url = mUrl;
-  } else {
-    embed.url = '';
-  }
+  embed.url = embedObject.url;
   // description
-  if (mapEmbed['description'] != null) {
-    final mDesc = mapEmbed['description'] as String;
-    if (mDesc.length > 2048) {
-      throw HttpErrorReqExecException(res400);
+  if (embedObject.description != null) {
+    if (embedObject.description!.length > 2048) {
+      throw MiddlewareException(
+          message: 'Description should not be > 2048 chars', statusCode: 400);
     }
-    embed.description = mDesc;
+    embed.description = embedObject.description;
   } else {
     embed.description = '';
   }
   // color
-  if (mapEmbed['color'] != null) {
-    final mColor = mapEmbed['color'] as String;
-    embed.color = DiscordColor.fromHexString(mColor);
+  if (embedObject.color != null) {
+    embed.color = DiscordColor.fromHexString(embedObject.color!);
   } else {
     embed.color = DiscordColor.fromHexString('2A2D32');
   }
   // thumbnail
-  if (mapEmbed['thumbnail']['url'] != null) {
-    final mThumb = mapEmbed['thumbnail']['url'] as String;
-    embed.thumbnailUrl = mThumb;
-  } else {
+  if (embedObject.thumbnail == null) {
     embed.thumbnailUrl = null;
+  } else {
+    embed.thumbnailUrl = embedObject.thumbnail!.url;
   }
   // image
-  if (mapEmbed['image']['url'] != null) {
-    final mImage = mapEmbed['image']['url'] as String;
-    embed.imageUrl = mImage;
-  } else {
+  if (embedObject.image == null) {
     embed.imageUrl = null;
+  } else {
+    embed.imageUrl = embedObject.image!.url;
   }
   // fields
-  final mFields = mapEmbed['fields'] as List<dynamic>;
-  for (final item in mFields) {
-    if ((item['name'] as String).length > 256) {
-      throw HttpErrorReqExecException(res400);
+  if (embedObject.fields != null) {
+    if (embedObject.fields!.isNotEmpty) {
+      for (final field in embedObject.fields!) {
+        if (field.name.length > 256) {
+          throw MiddlewareException(
+              message: 'Field name should not be > 256 chars', statusCode: 400);
+        }
+        if (field.value.length > 2048) {
+          throw MiddlewareException(
+              message: 'Field value should not be > 2048 chars',
+              statusCode: 400);
+        }
+        embed.addField(
+            name: field.name, content: field.value, inline: field.inline);
+      }
     }
-    if ((item['value'] as String).length > 2048) {
-      throw HttpErrorReqExecException(res400);
-    }
-    embed.addField(
-        name: item['name'],
-        content: item['value'],
-        inline: item['inline'] as bool);
   }
   return embed;
 }
