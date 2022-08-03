@@ -114,7 +114,7 @@ Future<void> unbanWrapper(
     String reason) async {
   final pms = event.interaction.memberAuthorPermissions!;
   if (pms.banMembers) {
-    await guild.unban(guild.id, toBeUnBanned);
+    await guild.unban(toBeUnBanned);
     await event.respond(normalEmbed('Unbanned <@${toBeUnBanned.id}> !'));
     await logActivity(
         event,

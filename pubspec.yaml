@@ -19,8 +19,8 @@ dependencies:
   json_annotation: ^4.5.0
   mongo_dart: ^0.7.4+1
   nanoid: ^1.0.0
-  nyxx: ^3.4.2
-  nyxx_interactions: ^4.2.1
+  nyxx: ^4.0.0
+  nyxx_interactions: ^4.3.1
   password_dart: ^2.0.1
   path: ^1.8.2
   yaml: ^3.1.1
