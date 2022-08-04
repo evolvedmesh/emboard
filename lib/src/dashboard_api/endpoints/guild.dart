@@ -1,6 +1,7 @@
 import 'package:jaguar/http/http.dart';
 import 'package:nyxx/nyxx.dart';
 
+import '../../db_api/guild_config.dart';
 import '../../globals.dart';
 import '../../utils.dart';
 
@@ -33,7 +34,7 @@ Future<Response> guildEndpoint(Context ctx) async {
   });
 
   final guildInfo = <String, dynamic>{
-    'id': guild.id.toString(),
+    'id': guildId,
     'name': guild.name,
     'icon': guild.iconURL(size: 256),
     'premiumSubscriptionCount': guild.premiumSubscriptionCount,
@@ -41,6 +42,8 @@ Future<Response> guildEndpoint(Context ctx) async {
     'voiceChannels': vcChannels,
     'roles': roles
   };
+
+  await getGuildConfig(guildId);
 
   return Response.json(guildInfo);
 }
