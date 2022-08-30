@@ -2,9 +2,7 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/guild_config_col.dart';
-import '../../blueprints/points_col.dart';
 import '../../db_api/points.dart';
-import '../../db_api/premium_guilds.dart';
 import '../../utils.dart';
 
 /// Command that adds points to said user in said guild
@@ -60,41 +58,13 @@ Future<void> addPoints(
     await event.respond(normalEmbed('Points added to: ${userStr.toString()}'));
   }
   // role on point
-  final preemGuild = await getPremiumGuild(event.interaction.guild!.id);
-  if (preemGuild != null) {
-    if (configDoc!.roproles != null) {
-      final addedUsers = List<PointsDoc>.empty(growable: true);
-      for (var i = 0; i < users.length; i++) {
-        final doc = await getPoints(guildId, users[i].id.toString());
-        addedUsers.add(doc!);
-      }
-
-      for (var i = 0; i < addedUsers.length; i++) {
-        final roleToAdd = cagt(configDoc.roproles!, addedUsers[i].points);
-        if (roleToAdd != null) {
-          final confirmRole = guildObj.roles.values
-              .toList()
-              .findOne((element) => element.id == roleToAdd.id);
-          if (confirmRole != null) {
-            await users[i].addRole(confirmRole.id.toSnowflakeEntity(),
-                auditReason: 'User reached an award point');
-            // remove existing rop roles
-            for (final item in configDoc.roproles!) {
-              if (item.id == confirmRole.id) continue;
-              await users[i].removeRole(item.id.toSnowflakeEntity(),
-                  auditReason: 'Stale reward role');
-            }
-          }
-        }
-      }
-    }
-  }
+  await roleOnPointLogic(configDoc!, guildId.toSnowflake(), guildObj, users);
 
   // log
   final logStr = '${event.interaction.userAuthor!.mention} added '
       '**${pointsToAdd.toString()}**:medal: to: '
       '\n\n ${userStr.toString()}';
-  await logActivity(event, configDoc!.pointLogChan, logStr);
+  await logActivity(event, configDoc.pointLogChan, logStr);
 }
 
 /*
