@@ -7,6 +7,7 @@ import '../blueprints/confidential.dart';
 import '../globals.dart';
 import '../utils.dart';
 import 'auth_middleware.dart';
+import 'endpoints/add_points.dart';
 import 'endpoints/bot_stats.dart';
 import 'endpoints/guild.dart';
 import 'endpoints/send_embed.dart';
@@ -63,6 +64,20 @@ abstract class ServerWrapper {
         await authMiddleware(ctx);
         // impl
         return await sendEmbedEndpoint(ctx);
+      } on MiddlewareException catch (e) {
+        return Response.json(null, statusCode: e.statusCode);
+      } catch (e, trace) {
+        return res500(e, trace, await nanoid());
+      }
+    });
+
+    // PATCH
+    server.patch('/emboard/add_points', (ctx) async {
+      try {
+        // middleware
+        await authMiddleware(ctx);
+        // impl
+        return await addPointsEndpoint(ctx);
       } on MiddlewareException catch (e) {
         return Response.json(null, statusCode: e.statusCode);
       } catch (e, trace) {

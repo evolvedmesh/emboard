@@ -258,6 +258,11 @@ StringResponse res401() {
   return Response.json(<String, dynamic>{}, statusCode: 401);
 }
 
+/// Jaguar 403: Forbidden response
+StringResponse res403() {
+  return Response.json(<String, dynamic>{}, statusCode: 403);
+}
+
 /// Jaguar 404: NotFound response
 StringResponse res404() {
   return Response.json(<String, dynamic>{}, statusCode: 404);

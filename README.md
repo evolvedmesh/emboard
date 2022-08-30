@@ -88,3 +88,18 @@ Send post request with body:
 }
 ```
 Returns status `200`
+
+<br/>
+
+### **POST** `/emboard/add_points`
+
+Send patch request with body:
+```ts
+{
+  authorId: String,
+  stagedIds: Array<String>,
+  guildId: String,
+  pointsToAdd: String // Integer in string form
+}
+```
+Returns status `200`
