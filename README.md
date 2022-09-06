@@ -91,7 +91,7 @@ Returns status `200`
 
 <br/>
 
-### **POST** `/emboard/add_points`
+### **PATCH** `/emboard/add_points`
 
 Send patch request with body:
 ```ts
@@ -100,6 +100,18 @@ Send patch request with body:
   stagedIds: Array<String>,
   guildId: String,
   pointsToAdd: String // Integer in string form
+}
+```
+Returns status `200`
+
+<br/>
+
+### **PATCH** `/emboard/clean_leaderboard`
+
+Send patch request with body:
+```ts
+{
+  guildId: String
 }
 ```
 Returns status `200`

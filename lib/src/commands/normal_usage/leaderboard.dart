@@ -20,13 +20,7 @@ Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
 
   final lbString = StringBuffer();
   for (var i = 0; i < leaderboard.length; i++) {
-    final doc = leaderboard[i];
-    try {
-      await event.client.httpEndpoints
-          .fetchGuildMember(guildId.toSnowflake(), doc!.discordId);
-    } catch (e) {
-      continue;
-    }
+    final doc = leaderboard[i]!;
     if ((i + 1) <= 3) {
       lbString.write('[ :medal: ] - **${i + 1}**'
           ' **:** **<@${doc.discordId}>** | **${doc.points}** \n');

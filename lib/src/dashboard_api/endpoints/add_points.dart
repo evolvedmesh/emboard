@@ -4,21 +4,15 @@ import 'package:nyxx/nyxx.dart';
 import '../../blueprints/custom_embed_builder.dart';
 import '../../db_api/guild_config.dart';
 import '../../db_api/points.dart';
-import '../../db_api/premium_guilds.dart';
 import '../../globals.dart';
 import '../../utils.dart';
 
 Future<Response> addPointsEndpoint(Context ctx) async {
   final body = await ctx.bodyAsJsonMap() as Json;
-  print(body);
   final authorId = body['authorId'] as String;
   final stagedIds = List<String>.from(body['stagedIds'] as List);
   final guildId = body['guildId'] as String;
   final pointsToAdd = body['pointsToAdd'] as String;
-
-  // checks
-  final preemGuild = await getPremiumGuild(guildId.toSnowflake());
-  if (preemGuild == null) return res403();
 
   // implementation
   final guildObj = Globals.bot.guilds.values
