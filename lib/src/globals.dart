@@ -21,6 +21,8 @@ abstract class Globals {
   /*
    * Other 
    */
+  static late final String dashApiIp;
+
   /// Hashed key for internal dashboard api
   static late final String dashApiKeyHash;
   static late final INyxxWebsocket bot;
@@ -39,6 +41,7 @@ abstract class Globals {
       DbCollection _warningsColInst,
       DbCollection _premiumGuildsCol,
       String _nasaApiKey,
+      String _dashApiIp,
       String _dashApiKeyHash,
       INyxxWebsocket _bot,
       bool _isDev) {
@@ -48,6 +51,7 @@ abstract class Globals {
     premiumGuildsCol = _premiumGuildsCol;
 
     nasaApiKey = _nasaApiKey;
+    dashApiIp = _dashApiIp;
     dashApiKeyHash = _dashApiKeyHash;
     bot = _bot;
     isDev = _isDev;

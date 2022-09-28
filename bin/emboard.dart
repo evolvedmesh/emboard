@@ -40,6 +40,7 @@ Future<void> main(List<String> args) async {
       db.collection('warnings'),
       db.collection('premium_guilds'),
       confidential.nasaApiKey,
+      confidential.dashApiIp,
       confidential.dashApiKeyHash,
       bot,
       parsedArgs['dart-env'] == 'dev');
