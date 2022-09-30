@@ -53,16 +53,10 @@ bool isWholeNum(BigInt n) {
 /// Log an activity to said channel
 Future<void> logActivity(ISlashCommandInteractionEvent event,
     Snowflake channelId, String logStr) async {
-  final logChannel = event.client.channels.values
-      .toList()
-      .findOne((c) => c.id == channelId) as ITextChannel?;
-  if (logChannel == null) {
-    return;
-  }
-  final emb = await CustomEmbedBuilder.builder(event.interaction.guild!.id);
-  emb.description = logStr;
+  final embed = await CustomEmbedBuilder.builder(event.interaction.guild!.id)
+    ..description = logStr;
   try {
-    await logChannel.sendMessage(createEmbed(emb));
+    await event.client.httpEndpoints.sendMessage(channelId, createEmbed(embed));
   } catch (e) {
     pass();
   }
@@ -384,10 +378,6 @@ void _addToCommandAmount() {
 
 Future<void> fataErrorResponse(
     Object error, StackTrace stackTrace, String errorId) async {
-  final reportChan = Globals.bot.channels.values
-      .toList()
-      .findOne((c) => c.id == errReportChannel.toSnowflake()) as ITextChannel;
-
   final errString = StringBuffer();
   errString.write('STACK TRACE \n\n $error \n');
   errString.write(stackTrace.toString());
@@ -396,7 +386,12 @@ Future<void> fataErrorResponse(
       AttachmentBuilder.bytes(bytes, 'stack_trace_$errorId.txt');
   final report = MessageBuilder.content('Error report | ID:$errorId');
   report.addAttachment(discAttachment);
-  await reportChan.sendMessage(report);
+  try {
+    await Globals.bot.httpEndpoints
+        .sendMessage(errReportChannel.toSnowflake(), report);
+  } catch (e) {
+    pass();
+  }
 }
 
 /// Logic function wrapper for role on point feature

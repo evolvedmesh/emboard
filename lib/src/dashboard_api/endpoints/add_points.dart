@@ -38,17 +38,13 @@ Future<Response> addPointsEndpoint(Context ctx) async {
       '**$pointsToAdd**:medal: to: '
       '\n\n ${userStr.toString()}';
 
-  final logChannel = Globals.bot.channels.values
-      .toList()
-      .findOne((c) => c.id == configDoc.pointLogChan) as ITextChannel?;
-  if (logChannel != null) {
-    final emb = await CustomEmbedBuilder.builder(guildId.toSnowflake());
-    emb.description = logStr;
-    try {
-      await logChannel.sendMessage(createEmbed(emb));
-    } catch (e) {
-      pass();
-    }
+  final emb = await CustomEmbedBuilder.builder(guildId.toSnowflake())
+    ..description = logStr;
+  try {
+    await Globals.bot.httpEndpoints
+        .sendMessage(configDoc.pointLogChan, createEmbed(emb));
+  } catch (e) {
+    pass();
   }
 
   return res200();

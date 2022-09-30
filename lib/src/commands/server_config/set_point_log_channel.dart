@@ -18,11 +18,9 @@ Future<void> setPointLogChannel(
   await editPointLogChan(guildId, toSetChannel);
   await event
       .respond(normalEmbed('$successEmoji | point log channel changed!'));
-  final chan = event.client.channels.values
-      .findOne((c) => c.id == toSetChannel.toSnowflake()) as ITextChannel;
   try {
-    await chan
-        .sendMessage(normalEmbed('Channel set to log changes in leaderboard'));
+    await event.client.httpEndpoints.sendMessage(toSetChannel.toSnowflake(),
+        normalEmbed('Channel set to log changes in leaderboard'));
   } catch (e) {
     pass();
   }

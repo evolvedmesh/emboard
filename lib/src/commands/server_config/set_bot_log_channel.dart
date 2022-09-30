@@ -17,12 +17,9 @@ Future<void> setBotLogChannel(
   final guildId = event.interaction.guild!.id.toString();
   await editBotLogChan(guildId, toSetChannel);
   await event.respond(normalEmbed('$successEmoji | bot log channel changed!'));
-  final chan = event.client.channels.values
-      .toList()
-      .findOne((c) => c.id == toSetChannel.toSnowflake()) as ITextChannel;
   try {
-    await chan
-        .sendMessage(normalEmbed('Channel set to log important bot usage'));
+    await event.client.httpEndpoints.sendMessage(toSetChannel.toSnowflake(),
+        normalEmbed('Channel set to log important bot usage'));
   } catch (e) {
     pass();
   }

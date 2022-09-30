@@ -1,6 +1,5 @@
 import 'package:jaguar/http/http.dart';
 import 'package:nanoid/async.dart';
-import 'package:nyxx/nyxx.dart';
 
 import '../../blueprints/embed.dart';
 import '../../globals.dart';
@@ -12,15 +11,9 @@ Future<Response> sendEmbedEndpoint(Context ctx) async {
   try {
     final embed =
         await convJsonEmbed(bodyAsObject.guildId, bodyAsObject.payload);
-    final guildChannels = Globals.bot.guilds.values.first.channels.toList();
-    final channel =
-        guildChannels.findOne((guild) => guild.id == bodyAsObject.channelId)
-            as ITextChannel?;
-    if (channel == null) {
-      return res400();
-    }
     try {
-      await channel.sendMessage(createEmbed(embed));
+      await Globals.bot.httpEndpoints
+          .sendMessage(bodyAsObject.channelId, createEmbed(embed));
       return res200();
     } catch (e, trace) {
       return res500(e, trace, await nanoid());
