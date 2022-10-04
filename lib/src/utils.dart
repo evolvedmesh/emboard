@@ -33,7 +33,9 @@ MessageBuilder createEmbed(CustomEmbedBuilder embed) {
 
 List<Snowflake> extractIdsFromMentions(String string) {
   final ids = List<Snowflake>.empty(growable: true);
-  RegExp(r'<@!(\d+)>').allMatches(string).forEach((elem) {
+  RegExp(r'<@([0-9]+?)>', multiLine: true, unicode: true)
+      .allMatches(string)
+      .forEach((elem) {
     ids.add(Snowflake(elem.group(1)));
   });
   return ids;
