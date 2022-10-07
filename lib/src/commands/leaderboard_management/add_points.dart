@@ -15,14 +15,13 @@ Future<void> addPoints(
   // args
   final pointsArg = event.getArg('points').value as String;
   final usersArg = event.getArg('users').value as String;
-  // procesed args
-  final pointsToAdd = BigInt.parse(pointsArg);
   final userIds = extractIdsFromMentions(usersArg);
   // checks
   if (!isNumeric(pointsArg)) {
     await event.respond(normalEmbed('Invalid points!'));
     return;
   }
+  final pointsToAdd = BigInt.parse(pointsArg);
   if (!isWholeNum(pointsToAdd)) {
     await event
         .respond(normalEmbed('Invalid points! | Only whole numbers allowed'));
