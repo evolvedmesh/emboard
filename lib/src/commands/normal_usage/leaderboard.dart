@@ -2,6 +2,7 @@ import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
 import '../../blueprints/custom_embed_builder.dart';
+import '../../command_checks.dart';
 import '../../db_api/points.dart';
 
 /// Command that gets leaderboard of server
@@ -13,6 +14,10 @@ Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
   leaderboard.sort((a, b) {
     return b!.points.compareTo(a!.points);
   });
+
+  if (leaderboard.isEmpty) {
+    throw CommandException(message: 'Leaderboard is empty.', hidden: false);
+  }
 
   final lbEmbed = await CustomEmbedBuilder.builder(guildId.toSnowflake());
   lbEmbed.title = 'Leaderboard';
