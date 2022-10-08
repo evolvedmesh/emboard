@@ -29,6 +29,30 @@ Future<void> main(List<String> args) async {
   final db = await Db.create(confidential.dbUri);
   await db.open();
 
+  // test connection
+  var testRetries = 1;
+  while (true) {
+    try {
+      if (testRetries > 10) {
+        print('Connection test retry limit reached.');
+        break;
+      }
+
+      if (testRetries > 1) {
+        await db.open();
+      }
+
+      print('Testing connection ($testRetries)');
+      await db.collection('points').findOne(where.eq('_id', 'test'));
+    } catch (e) {
+      print('Connection test failed, closing db connection and retrying..');
+      testRetries += 1;
+      await db.close();
+      continue;
+    }
+    break;
+  }
+
   final bot = NyxxFactory.createNyxxWebsocket(
       confidential.token, GatewayIntents.allUnprivileged)
     ..registerPlugin(CliIntegration());
