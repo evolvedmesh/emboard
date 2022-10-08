@@ -16,7 +16,7 @@ class NasaApod {
 
   /// URL of image source
   @JsonKey(name: 'hdurl')
-  final String hdUrl;
+  final String? hdUrl;
 
   @JsonKey(name: 'media_type')
   final String mediaType;
