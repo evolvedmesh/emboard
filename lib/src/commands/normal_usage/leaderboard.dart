@@ -21,7 +21,7 @@ Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
 
   final lbEmbed = await CustomEmbedBuilder.builder(guildId.toSnowflake());
   lbEmbed.title = 'Leaderboard';
-  lbEmbed.url = 'https://emboard.evolvedmesh.com/lbportal/$guildId';
+  lbEmbed.url = 'https://emboard.evolvedmesh.com/leaderboard/$guildId';
 
   final lbString = StringBuffer();
   for (var i = 0; i < leaderboard.length; i++) {
