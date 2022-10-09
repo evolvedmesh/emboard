@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:jaguar/jaguar.dart';
 import 'package:nanoid/async.dart';
 
-import '../blueprints/confidential.dart';
 import '../globals.dart';
 import '../utils.dart';
 import 'auth_middleware.dart';
@@ -14,16 +13,15 @@ import 'endpoints/guild.dart';
 import 'endpoints/send_embed.dart';
 
 abstract class ServerWrapper {
-  static Future<void> init(
-      {Uint8List? cert, Uint8List? key, Confidential? conf}) async {
+  static Future<void> init({Uint8List? cert, Uint8List? key}) async {
     final address = Globals.isDev ? '127.0.0.1' : '0.0.0.0';
     final port = Globals.isDev ? 6970 : 443;
     final server = Jaguar(
         address: address,
         port: port,
         securityContext: Globals.isDev ? null : SecurityContext()
-          ?..useCertificateChainBytes(cert!, password: conf!.sslCertPass)
-          ..usePrivateKeyBytes(key!, password: conf.sslCertPass));
+          ?..useCertificateChainBytes(cert!)
+          ..usePrivateKeyBytes(key!));
     // register routes
     _registerRoutes(server);
     // start server
