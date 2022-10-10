@@ -28,5 +28,6 @@ dependencies:
 scripts:
   run:dev: dart run bin/emboard.dart --dart-env=dev
   run:dev_aot: cd prod && emboard.exe --dart-env=dev
-  run:prod: cd prod && emboard.exe --dart-env=prod
+  run:prod: dart run bin/emboard.dart --dart-env=prod
+  run:prod_aot: cd prod && emboard.exe --dart-env=prod
   build:aot: dart compile exe bin/emboard.dart -o prod/emboard.exe
