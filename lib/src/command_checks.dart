@@ -45,6 +45,7 @@ Future<void> globalCommandCheck(ISlashCommandInteractionEvent event,
     }
   }
   if (isPremium) await isGuildPremium(event);
+  await botInterfaceCheckHandler(Globals.db);
 }
 
 /*

@@ -22,5 +22,7 @@ Future<void> authMiddleware(Context ctx) async {
     throw MiddlewareException(statusCode: 401);
   }
 
+  await botInterfaceCheckHandler(Globals.db);
+
   return;
 }

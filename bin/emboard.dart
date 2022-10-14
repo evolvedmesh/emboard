@@ -59,6 +59,7 @@ Future<void> main(List<String> args) async {
   await bot.connect();
 
   Globals.init(
+      db,
       db.collection('points'),
       db.collection('guildconfig'),
       db.collection('warnings'),

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:args/args.dart';
 import 'package:jaguar/http/http.dart';
-import 'package:mongo_dart/mongo_dart.dart' show ObjectId;
+import 'package:mongo_dart/mongo_dart.dart' show ObjectId, Db;
 import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_interactions/nyxx_interactions.dart';
 
@@ -428,6 +428,27 @@ Future<void> roleOnPointLogic(GuildConfigDoc configDoc, Snowflake guildId,
       }
     }
   }
+}
+
+/// Every interface for bot will go through this check before
+/// giving over to implementation
+Future<void> botInterfaceCheckHandler(Db db) async {
+  // db connection check
+  await handleDbReconnection(db);
+}
+
+/// Databse connection handler
+///
+/// Reconnect db if closed
+Future<void> handleDbReconnection(Db db) async {
+  if (db.isConnected) {
+    return;
+  }
+
+  print('Reconnecting database...');
+  await db.close();
+  await db.open();
+  print('Reconnected !!');
 }
 
 /**

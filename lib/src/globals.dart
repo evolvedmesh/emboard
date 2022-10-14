@@ -9,6 +9,7 @@ abstract class Globals {
   /*
    * DB collections 
    */
+  static late final Db db;
   static late final DbCollection pointsCol;
   static late final DbCollection guildConfigCol;
   static late final DbCollection warningsCol;
@@ -36,6 +37,7 @@ abstract class Globals {
 
   /// Initialize instances
   static void init(
+      Db _db,
       DbCollection _pointsColInst,
       DbCollection _guildConfigColInst,
       DbCollection _warningsColInst,
@@ -45,6 +47,7 @@ abstract class Globals {
       String _dashApiKeyHash,
       INyxxWebsocket _bot,
       bool _isDev) {
+    db = _db;
     pointsCol = _pointsColInst;
     guildConfigCol = _guildConfigColInst;
     warningsCol = _warningsColInst;
