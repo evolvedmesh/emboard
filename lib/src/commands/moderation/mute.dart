@@ -27,7 +27,7 @@ Future<void> mute(
     await muteWrapper(event, configDoc!, event.interaction.memberAuthor!.id,
         userId.toSnowflake(), timeoutUntil, timeoutDurationReadable, reason);
   } on IHttpResponseError catch (e, trace) {
-    if (e.code == 403) {
+    if (e.errorCode == 403) {
       await event.respond(
           normalEmbed('I don\'t have permission to mute this user!'),
           hidden: true);

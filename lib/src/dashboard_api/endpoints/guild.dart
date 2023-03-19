@@ -36,7 +36,7 @@ Future<Response> guildEndpoint(Context ctx) async {
   final guildInfo = <String, dynamic>{
     'id': guildId,
     'name': guild.name,
-    'icon': guild.iconURL(size: 256),
+    'icon': guild.iconUrl(size: 256),
     'premiumSubscriptionCount': guild.premiumSubscriptionCount,
     'textChannels': txtChannels,
     'voiceChannels': vcChannels,

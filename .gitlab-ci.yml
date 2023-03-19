@@ -1,4 +1,4 @@
-image: dart:2.17.5-sdk
+image: dart:2.19.4-sdk
 
 stages:
   - lint
@@ -14,18 +14,12 @@ before_script:
   - dart pub get --no-precompile
   - dart pub run build_runner build --delete-conflicting-outputs
 
-lint:
-  stage: lint
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  script:
-    - dart analyze
-
 build:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   stage: build
   script:
+    - dart analyze
     - mkdir -p build
     - dart compile exe bin/emboard.dart -o build/emboard.exe
   artifacts:
