@@ -9,7 +9,10 @@ import '../globals.dart';
 /// *limited to 10 results*
 Future<List<PointsDoc?>> getLeaderboard(String guildId) async {
   final res = await Globals.pointsCol
-      .find(where.eq('guildId', guildId).limit(10))
+      .find(where
+          .eq('guildId', guildId)
+          .sortBy('points', descending: true)
+          .limit(10))
       .toList();
   return res.map(PointsDoc.fromJson).toList();
 }
