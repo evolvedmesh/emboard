@@ -10,10 +10,11 @@ import '../../db_api/points.dart';
 /// - *This command is guild only*
 Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
   final guildId = event.interaction.guild!.id.toString();
-  final leaderboard = await getLeaderboard(guildId);
-  leaderboard.sort((a, b) {
-    return b!.points.compareTo(a!.points);
-  });
+  final leaderboard = ((await getLeaderboard(guildId))
+        ..sort((a, b) {
+          return b!.points.compareTo(a!.points);
+        }))
+      .sublist(0, 10);
 
   if (leaderboard.isEmpty) {
     throw CommandException(message: 'Leaderboard is empty.', hidden: false);
