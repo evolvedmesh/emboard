@@ -21,11 +21,10 @@ build:
   script:
     - dart analyze
     - mkdir -p build
-    - dart compile exe bin/emboard.dart -o build/emboard.exe
+    - dart compile exe bin/emboard.dart -o build/emboard
   artifacts:
     paths:
-      - build/emboard.exe
-
+      - build/emboard
 # TODO: implement CD
 # deploy:
 #   rules:

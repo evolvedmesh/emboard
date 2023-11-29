@@ -4,17 +4,19 @@ import 'package:nyxx_interactions/nyxx_interactions.dart';
 import '../../blueprints/custom_embed_builder.dart';
 import '../../command_checks.dart';
 import '../../db_api/points.dart';
+import '../../utils.dart';
 
 /// Command that gets leaderboard of server
 ///
 /// - *This command is guild only*
 Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
+  await event.respond(normalEmbed('Retrieving...'));
+
   final guildId = event.interaction.guild!.id.toString();
-  final leaderboard = ((await getLeaderboard(guildId))
-        ..sort((a, b) {
-          return b!.points.compareTo(a!.points);
-        }))
-      .sublist(0, 10);
+  final leaderboard = (await getLeaderboard(guildId))
+    ..sort((a, b) {
+      return b!.points.compareTo(a!.points);
+    });
 
   if (leaderboard.isEmpty) {
     throw CommandException(message: 'Leaderboard is empty.', hidden: false);
@@ -34,8 +36,12 @@ Future<void> leaderboard(ISlashCommandInteractionEvent event) async {
       lbString.write('**${i + 1}**'
           ' **:** **<@${doc.discordId}>** | **${doc.points}** \n');
     }
+
+    if (i == 10) {
+      break;
+    }
   }
 
   lbEmbed.description = lbString.toString();
-  await event.respond(MessageBuilder.embed(lbEmbed));
+  await event.editOriginalResponse(MessageBuilder.embed(lbEmbed));
 }

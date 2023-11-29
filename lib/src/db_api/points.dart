@@ -8,7 +8,8 @@ import '../globals.dart';
 ///
 /// *limited to 10 results*
 Future<List<PointsDoc?>> getLeaderboard(String guildId) async {
-  final res = await Globals.pointsCol.find().toList();
+  final res =
+      await Globals.pointsCol.find(where.eq('guildId', guildId)).toList();
   return res.map(PointsDoc.fromJson).toList();
 }
 
