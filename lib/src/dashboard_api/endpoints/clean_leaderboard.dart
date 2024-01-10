@@ -22,6 +22,7 @@ Future<Response> cleanLeaderboard(Context ctx) async {
           await clearPointsFromUser(guildId, doc.discordId.toString());
         }
       } catch (e) {
+        await clearPointsFromUser(guildId, doc.discordId.toString());
         pass();
       }
     }
