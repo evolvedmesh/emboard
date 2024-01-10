@@ -18,7 +18,9 @@ Future<Response> cleanLeaderboard(Context ctx) async {
       try {
         await guildObj!.fetchMember(doc.discordId);
       } on IHttpResponseError catch (e) {
-        print('discordId: ${doc.discordId.toString()}');
+        print('error: ${e.errorCode}');
+        print('error_msg: ${e.message}');
+        // clean
         await clearPointsFromUser(guildId, doc.discordId.toString());
       } catch (e) {
         pass();
