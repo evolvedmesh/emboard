@@ -7,6 +7,7 @@ import '../../utils.dart';
 Future<Response> cleanLeaderboard(Context ctx) async {
   final body = await ctx.bodyAsJsonMap() as Json;
   final guildId = body['guildId'] as String;
+  print('guildId: $guildId');
 
   final guildObj = Globals.bot.guilds.values
       .findOne((guild) => guild.id == guildId.toSnowflake());
@@ -15,17 +16,14 @@ Future<Response> cleanLeaderboard(Context ctx) async {
   for (final doc in lb) {
     if (doc != null) {
       try {
-        print(1);
         await guildObj!.fetchMember(doc.discordId);
       } on IHttpResponseError catch (e) {
-        print('a');
         if (e.errorCode == 404) {
           // clean
+          print('discordId: ${doc.discordId.toString()}');
           await clearPointsFromUser(guildId, doc.discordId.toString());
         }
       } catch (e) {
-        print('b');
-        await clearPointsFromUser(guildId, doc.discordId.toString());
         pass();
       }
     }
