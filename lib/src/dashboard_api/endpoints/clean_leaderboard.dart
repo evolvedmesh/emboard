@@ -15,13 +15,16 @@ Future<Response> cleanLeaderboard(Context ctx) async {
   for (final doc in lb) {
     if (doc != null) {
       try {
+        print(1);
         await guildObj!.fetchMember(doc.discordId);
       } on IHttpResponseError catch (e) {
+        print('a');
         if (e.errorCode == 404) {
           // clean
           await clearPointsFromUser(guildId, doc.discordId.toString());
         }
       } catch (e) {
+        print('b');
         await clearPointsFromUser(guildId, doc.discordId.toString());
         pass();
       }
